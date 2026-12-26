@@ -24,6 +24,9 @@ class SaudiAddress
     /** @var string */
     protected $apiKey;
 
+    /** @var string 'query' (default) or 'header' */
+    protected $apiKeyTransport;
+
     /** @var string */
     protected $format;
 
@@ -41,6 +44,7 @@ class SaudiAddress
         $this->client = $client;
         $this->baseUrl = rtrim($config['url'] ?? '', '/');
         $this->apiKey = $config['api_key'] ?? '';
+        $this->apiKeyTransport = ($config['api_key_transport'] ?? 'query') === 'header' ? 'header' : 'query';
         $this->format = $config['format'] ?? 'JSON';
         $this->defaultLanguage = $config['language'] ?? 'A';
 
@@ -59,7 +63,7 @@ class SaudiAddress
      * @throws ApiRequestException
      * @throws InvalidResponseException
      */
-    public function regions(string $lang = null): array
+    public function regions(?string $lang = null): array
     {
         $lang = $lang ?? $this->defaultLanguage;
         $this->validateLanguage($lang);
@@ -81,7 +85,7 @@ class SaudiAddress
      * @throws ApiRequestException
      * @throws InvalidResponseException
      */
-    public function cities(int $regionId = -1, string $lang = null): array
+    public function cities(int $regionId = -1, ?string $lang = null): array
     {
         $lang = $lang ?? $this->defaultLanguage;
         $this->validateLanguage($lang);
@@ -104,7 +108,7 @@ class SaudiAddress
      * @throws ApiRequestException
      * @throws InvalidResponseException
      */
-    public function districts(int $cityId, string $lang = null): array
+    public function districts(int $cityId, ?string $lang = null): array
     {
         $lang = $lang ?? $this->defaultLanguage;
         $this->validateLanguage($lang);
@@ -129,7 +133,7 @@ class SaudiAddress
      * @throws InvalidResponseException
      * @throws AddressNotFoundException
      */
-    public function geoCode(float $lat, float $lng, string $lang = null)
+    public function geoCode(float $lat, float $lng, ?string $lang = null)
     {
         $lang = $lang ?? $this->defaultLanguage;
         $this->validateLanguage($lang);
@@ -162,7 +166,7 @@ class SaudiAddress
      * @throws ApiRequestException
      * @throws InvalidResponseException
      */
-    public function verify(int $buildingNumber, int $postCode, int $additionalNumber, string $lang = null): bool
+    public function verify(int $buildingNumber, int $postCode, int $additionalNumber, ?string $lang = null): bool
     {
         $lang = $lang ?? $this->defaultLanguage;
         $this->validateLanguage($lang);
@@ -175,7 +179,8 @@ class SaudiAddress
             'language' => $lang,
         ]);
 
-        return (bool) $this->extractField($response, 'addressfound', $endpoint);
+        // A plain (bool) cast would turn the text "false" into true
+        return filter_var($this->extractField($response, 'addressfound', $endpoint), FILTER_VALIDATE_BOOLEAN);
     }
 
     // ---------------------------------------------------------------
@@ -193,7 +198,7 @@ class SaudiAddress
      * @throws ApiRequestException
      * @throws InvalidResponseException
      */
-    public function freeTextSearch(string $query, int $page = 1, string $lang = null): array
+    public function freeTextSearch(string $query, int $page = 1, ?string $lang = null): array
     {
         $lang = $lang ?? $this->defaultLanguage;
         $this->validateLanguage($lang);
@@ -218,7 +223,7 @@ class SaudiAddress
      * @throws ApiRequestException
      * @throws InvalidResponseException
      */
-    public function fixedSearch(array $params, int $page = 1, string $lang = null): array
+    public function fixedSearch(array $params, int $page = 1, ?string $lang = null): array
     {
         $lang = $lang ?? $this->defaultLanguage;
         $this->validateLanguage($lang);
@@ -245,7 +250,7 @@ class SaudiAddress
      * @throws ApiRequestException
      * @throws InvalidResponseException
      */
-    public function bulkSearch(array $addresses, int $page = 1, string $lang = null): array
+    public function bulkSearch(array $addresses, int $page = 1, ?string $lang = null): array
     {
         if (count($addresses) > 10) {
             throw new InvalidArgumentException('Bulk search accepts a maximum of 10 addresses.');
@@ -283,7 +288,7 @@ class SaudiAddress
      * @throws InvalidResponseException
      * @throws AddressNotFoundException
      */
-    public function shortAddress(string $shortAddress, string $lang = null): array
+    public function shortAddress(string $shortAddress, ?string $lang = null): array
     {
         $this->validateShortAddress($shortAddress);
 
@@ -316,7 +321,7 @@ class SaudiAddress
      * @throws ApiRequestException
      * @throws InvalidResponseException
      */
-    public function verifyShortAddress(string $shortAddress, string $lang = null): bool
+    public function verifyShortAddress(string $shortAddress, ?string $lang = null): bool
     {
         $this->validateShortAddress($shortAddress);
 
@@ -349,7 +354,7 @@ class SaudiAddress
      * @throws ApiRequestException
      * @throws InvalidResponseException
      */
-    public function poiFreeTextSearch(string $query, int $page = 1, string $lang = null): array
+    public function poiFreeTextSearch(string $query, int $page = 1, ?string $lang = null): array
     {
         $lang = $lang ?? $this->defaultLanguage;
         $this->validateLanguage($lang);
@@ -376,7 +381,7 @@ class SaudiAddress
      * @throws ApiRequestException
      * @throws InvalidResponseException
      */
-    public function poiFixedSearch(string $query, int $regionId, array $params = [], int $page = 1, string $lang = null): array
+    public function poiFixedSearch(string $query, int $regionId, array $params = [], int $page = 1, ?string $lang = null): array
     {
         $lang = $lang ?? $this->defaultLanguage;
         $this->validateLanguage($lang);
@@ -406,7 +411,7 @@ class SaudiAddress
      * @throws ApiRequestException
      * @throws InvalidResponseException
      */
-    public function nearestPoi(float $lat, float $lng, float $radius = 0.5, int $page = 1, string $lang = null): array
+    public function nearestPoi(float $lat, float $lng, float $radius = 0.5, int $page = 1, ?string $lang = null): array
     {
         $lang = $lang ?? $this->defaultLanguage;
         $this->validateLanguage($lang);
@@ -435,7 +440,7 @@ class SaudiAddress
      * @throws ApiRequestException
      * @throws InvalidResponseException
      */
-    public function serviceCategories(string $lang = null): array
+    public function serviceCategories(?string $lang = null): array
     {
         $lang = $lang ?? $this->defaultLanguage;
         $this->validateLanguage($lang);
@@ -457,7 +462,7 @@ class SaudiAddress
      * @throws ApiRequestException
      * @throws InvalidResponseException
      */
-    public function serviceSubCategories(int $categoryId, string $lang = null): array
+    public function serviceSubCategories(int $categoryId, ?string $lang = null): array
     {
         $lang = $lang ?? $this->defaultLanguage;
         $this->validateLanguage($lang);
@@ -550,6 +555,30 @@ class SaudiAddress
     // ---------------------------------------------------------------
 
     /**
+     * Guzzle options for a GET request. The API key goes in the query string,
+     * or in an "api_key" request header when api_key_transport is 'header'.
+     *
+     * @param array $params
+     * @return array
+     */
+    protected function requestOptions(array $params): array
+    {
+        $params['format'] = $this->format;
+        $params['encode'] = 'utf8';
+        $options = [];
+
+        if ($this->apiKeyTransport === 'header') {
+            $options['headers'] = ['api_key' => $this->apiKey];
+        } else {
+            $params['api_key'] = $this->apiKey;
+        }
+
+        $options['query'] = $params;
+
+        return $options;
+    }
+
+    /**
      * Make an HTTP GET request to the API.
      *
      * @param string $endpoint
@@ -561,18 +590,12 @@ class SaudiAddress
      */
     protected function request(string $endpoint, array $params = [])
     {
-        $params['format'] = $this->format;
-        $params['api_key'] = $this->apiKey;
-        $params['encode'] = 'utf8';
-
         $url = $this->baseUrl . $endpoint;
 
         try {
-            $response = $this->client->request('GET', $url, [
-                'query' => $params,
-            ]);
+            $response = $this->client->request('GET', $url, $this->requestOptions($params));
         } catch (GuzzleException $e) {
-            throw ApiRequestException::fromGuzzleException($endpoint, $e);
+            throw ApiRequestException::fromGuzzleException($endpoint, $e, [$this->apiKey]);
         }
 
         $statusCode = $response->getStatusCode();
@@ -604,18 +627,12 @@ class SaudiAddress
      */
     protected function requestAbsolute(string $path, array $params = [])
     {
-        $params['format'] = $this->format;
-        $params['api_key'] = $this->apiKey;
-        $params['encode'] = 'utf8';
-
         $url = $this->host . $path;
 
         try {
-            $response = $this->client->request('GET', $url, [
-                'query' => $params,
-            ]);
+            $response = $this->client->request('GET', $url, $this->requestOptions($params));
         } catch (GuzzleException $e) {
-            throw ApiRequestException::fromGuzzleException($path, $e);
+            throw ApiRequestException::fromGuzzleException($path, $e, [$this->apiKey]);
         }
 
         $statusCode = $response->getStatusCode();

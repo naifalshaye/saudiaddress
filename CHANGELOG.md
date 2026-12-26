@@ -2,6 +2,16 @@
 
 All notable changes to this package will be documented in this file.
 
+## [2.1.1] - 2026-12-26
+
+### Added
+- `api_key_transport` config option (`SAUDI_ADDRESS_API_KEY_TRANSPORT`): `query` (default) sends the API key as before, `header` sends it in an `api_key` request header
+
+### Fixed
+- `ApiRequestException` messages no longer include the API key, mobile number or PIN code from the request URL
+- `verify()` returns `false` when the API sends `addressfound` as the text `"false"`
+- PHP 8.4 deprecation notices for implicitly nullable parameters
+
 ## [2.1.0] - 2026-02-05
 
 ### Added

@@ -48,6 +48,7 @@ SAUDI_ADDRESS_API_URL=https://apina.address.gov.sa/NationalAddress/v3.1
 ```
 SAUDI_ADDRESS_LANGUAGE=A        # Default language: A (Arabic) or E (English)
 SAUDI_ADDRESS_TIMEOUT=30        # HTTP timeout in seconds
+SAUDI_ADDRESS_API_KEY_TRANSPORT=query    # query (default, ?api_key= in the URL) or header (api_key request header)
 ```
 
 ### Publish Config

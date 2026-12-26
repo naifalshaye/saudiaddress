@@ -249,6 +249,13 @@ class SaudiAddressTest extends TestCase
         $this->assertTrue($result);
     }
 
+    public function testVerifyReturnsFalseWhenTheApiSendsFalseAsText()
+    {
+        $service = $this->createService([new Response(200, [], json_encode(['addressfound' => 'false']))]);
+
+        $this->assertFalse($service->verify(7596, 13216, 2802));
+    }
+
     public function testVerifyReturnsFalseForInvalidAddress()
     {
         $body = json_encode(['addressfound' => false]);
@@ -287,6 +294,49 @@ class SaudiAddressTest extends TestCase
 
         $params = $this->getQueryParams($history);
         $this->assertEquals('test-api-key', $params['api_key']);
+    }
+
+    public function testApiKeyCanBeSentInRequestHeader()
+    {
+        $body = json_encode(['Regions' => []]);
+        $history = [];
+
+        $service = $this->createService([new Response(200, [], $body)], $history, ['api_key_transport' => 'header']);
+        $service->regions();
+
+        $this->assertEquals('test-api-key', $history[0]['request']->getHeaderLine('api_key'));
+        $this->assertArrayNotHasKey('api_key', $this->getQueryParams($history));
+    }
+
+    public function testErrorMessagesDoNotContainTheApiKey()
+    {
+        foreach (['header', 'query'] as $transport) {
+            $history = [];
+            $service = $this->createService([new Response(500, [], 'error')], $history, ['api_key_transport' => $transport]);
+
+            try {
+                $service->regions();
+                $this->fail('Expected an ApiRequestException');
+            } catch (ApiRequestException $e) {
+                $this->assertStringNotContainsString('test-api-key', $e->getMessage());
+            }
+        }
+    }
+
+    public function testErrorMessagesDoNotContainMobileNumberOrPinCode()
+    {
+        $request = new Request('GET', 'https://apina.address.gov.sa/x?api_key=test-api-key&MobileNo=0500000000&PinCode=4821');
+        $mock = new MockHandler([new ConnectException('Could not connect to ' . $request->getUri(), $request)]);
+        $service = new SaudiAddress(new Client(['handler' => HandlerStack::create($mock)]), $this->defaultConfig);
+
+        try {
+            $service->regions();
+            $this->fail('Expected an ApiRequestException');
+        } catch (ApiRequestException $e) {
+            $this->assertStringNotContainsString('0500000000', $e->getMessage());
+            $this->assertStringNotContainsString('4821', $e->getMessage());
+            $this->assertStringNotContainsString('test-api-key', $e->getMessage());
+        }
     }
 
     public function testFormatIsSentInQueryParameters()

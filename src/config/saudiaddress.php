@@ -26,6 +26,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | API Key Transport
+    |--------------------------------------------------------------------------
+    |
+    | 'query' sends the key as ?api_key=... in the URL, as the API documents.
+    | 'header' sends it in an "api_key" request header instead, which keeps it
+    | out of URLs and server logs.
+    |
+    */
+
+    'api_key_transport' => env('SAUDI_ADDRESS_API_KEY_TRANSPORT', 'query'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Response Format
     |--------------------------------------------------------------------------
     |
