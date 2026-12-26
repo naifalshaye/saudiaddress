@@ -1,5 +1,8 @@
 # Saudi Address - Laravel Package
 
+> **Not supported anymore.** This package is no longer maintained and will not receive updates.
+> It had only 7 installs in the past year, so it is no longer worth maintaining.
+
 Laravel wrapper for the [Saudi National Address APIs](https://api.address.gov.sa/).
 
 ## Requirements
